@@ -10,8 +10,8 @@ The system ingests routing datasets, applies validation rules, and stores clean 
 ## Architecture
 
                 ┌────────────────────┐
-                │     EventBridge     │
-                │  (Scheduled Trigger)│
+                │    EventBridge     │
+                │ (Scheduled Trigger)│
                 └─────────┬──────────┘
                           │
                           ▼
@@ -29,14 +29,14 @@ The system ingests routing datasets, applies validation rules, and stores clean 
         ┌───────────────┘         └───────────────┐
         ▼                                         ▼
 ┌────────────────────┐                 ┌────────────────────┐
-│        S3           │                 │     Amazon RDS     │
-│ (Input & Output)    │                 │   (PostgreSQL)     │
+│        S3          │                 │     Amazon RDS     │
+│ (Input & Output)   │                 │   (PostgreSQL)     │
 └─────────┬──────────┘                 └─────────┬──────────┘
           │                                      │
           ▼                                      ▼
    (GetObject / PutObject)               (DB Connection)
 
-                        ▼
+    
                 ┌────────────────────┐
                 │    CloudWatch      │
                 │  Logs & Monitoring │
