@@ -28,6 +28,13 @@ The system ingests routing datasets, applies validation rules, and stores clean 
                         │         │
         ┌───────────────┘         └───────────────┐
         ▼                                         ▼
+  ┌────────────────────┐
+  │  		 S3		   │
+  │  (Input & Output)  │
+  └─────────┬──────────┘
+
+
+		
 ┌────────────────────┐                 ┌────────────────────┐
 │        S3          │                 │     Amazon RDS     │
 │ (Input & Output)   │                 │    (PostgreSQL)    │
