@@ -52,19 +52,19 @@ Routing Change Receipts Flow:
 ## Data Model
 
 Main Tables:
-	- tower_data (sector_id, aoi, sector_number, sector_directional, tower_id, band, latitude, longitude)
-	- proposed_acdm (id, sector_id, aoi, sector_number, sector_directional, tower_id, band, latitude, longitude, acdm_action, created_date, quality_check)
-	- p_acdm_quality_issues (p_acdm_id, aoi, sector_id, created_date, issue)
-	- acdm (id, tvw_id, sector_id, aoi, sector_number, sector_directional, tower_id, band, latitude, longitude, acdm_file, acdm_action, created_date, submitted_date)
-	- tvw (id, sector_id, aoi, sector_number, sector_directional, tower_id, band, latitude, longitude, psap_id, psap_name, psap_address, psap_contact, tvw_file, receipt_date, is_active)
+- tower_data (sector_id, aoi, sector_number, sector_directional, tower_id, band, latitude, longitude)
+- proposed_acdm (id, sector_id, aoi, sector_number, sector_directional, tower_id, band, latitude, longitude, acdm_action, created_date, quality_check)
+- p_acdm_quality_issues (p_acdm_id, aoi, sector_id, created_date, issue)
+- acdm (id, tvw_id, sector_id, aoi, sector_number, sector_directional, tower_id, band, latitude, longitude, acdm_file, acdm_action, created_date, submitted_date)
+- tvw (id, sector_id, aoi, sector_number, sector_directional, tower_id, band, latitude, longitude, psap_id, psap_name, psap_address, psap_contact, tvw_file, receipt_date, is_active)
 
 Relationships:
 	acdm.tvw_id to tvw.id
 	p_acdm_quality_issues.p_acdm_id to proposed_acdm.id
 
 Keys:
-	- sector_id represents the unique routing identifier
-	- id fields in proposed_acdm, acdm, and tvw provide identifiers throughout the routing stages
+- sector_id represents the unique routing identifier
+- id fields in proposed_acdm, acdm, and tvw provide identifiers throughout the routing stages
 
 Example Query:
 
