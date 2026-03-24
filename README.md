@@ -59,8 +59,8 @@ Main Tables:
 - tvw (id, sector_id, aoi, sector_number, sector_directional, tower_id, band, latitude, longitude, psap_id, psap_name, psap_address, psap_contact, tvw_file, receipt_date, is_active)
 
 Relationships:
-	acdm.tvw_id to tvw.id
-	p_acdm_quality_issues.p_acdm_id to proposed_acdm.id
+- acdm.tvw_id to tvw.id
+- p_acdm_quality_issues.p_acdm_id to proposed_acdm.id
 
 Keys:
 - sector_id represents the unique routing identifier
