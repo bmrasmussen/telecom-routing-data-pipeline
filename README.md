@@ -30,11 +30,10 @@ The system ingests routing datasets, applies validation rules, and stores clean 
         ▼                                         ▼
 ┌────────────────────┐                 ┌────────────────────┐
 │        S3          │                 │     Amazon RDS     │
-│ (Input & Output)   │                 │   (PostgreSQL)     │
+│ (Input & Output)   │                 │    (PostgreSQL)    │
 └─────────┬──────────┘                 └─────────┬──────────┘
-          │                                      │
           ▼                                      ▼
-   (GetObject / PutObject)               (DB Connection)
+ (GetObject / PutObject)                (DB Connection)
 
     
                 ┌────────────────────┐
