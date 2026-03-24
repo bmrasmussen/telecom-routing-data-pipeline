@@ -22,27 +22,21 @@ The system ingests routing datasets, applies validation rules, and stores clean 
                           │
                           ▼
                 ┌────────────────────────────┐
-                │        AWS Lambda          │
+                |        AWS Lambda          │
                 │  (Execution Role Attached) │
                 └───────┬─────────┬──────────┘
                         │         │
         ┌───────────────┘         └───────────────┐
         ▼                                         ▼
-  ┌────────────────────┐
-  │  		 S3		   │
-  │  (Input & Output)  │
-  └─────────┬──────────┘
-
-
-		
 ┌────────────────────┐                 ┌────────────────────┐
 │        S3          │                 │     Amazon RDS     │
-│ (Input & Output)   │                 │    (PostgreSQL)    │
+│  (Input & Output)  │                 │    (PostgreSQL)    │
 └─────────┬──────────┘                 └─────────┬──────────┘
+          │                                      │
           ▼                                      ▼
- (GetObject / PutObject)                (DB Connection)
+   (GetObject / PutObject)               (DB Connection)
 
-    
+                        ▼
                 ┌────────────────────┐
                 │    CloudWatch      │
                 │  Logs & Monitoring │
