@@ -56,28 +56,28 @@ The system ingests routing datasets, applies validation rules, and stores clean 
 - S3 (file storage)
 
 ## Data Flows
- - Each managed through EventBridge
+Each managed through EventBridge
 
 Routing Change Detection Flow:
-	1. Step Function batch process schedule
-	2. AWS Lambda runs comparisons and data quality checks
-	3. Proposed routing changes are stored in RDS
-	4. Logs are tracked in CloudWatch
+1. Step Function batch process schedule
+2. AWS Lambda runs comparisons and data quality checks
+3. Proposed routing changes are stored in RDS
+4. Logs are tracked in CloudWatch
 
 Routing Change Submission Flow:
-	1. Step Function is manually triggered with submission scope provided via JSON
-	2. AWS Lambda pulls routing data within scope that meets quality requirements
-	3. AWS Lambda stores routing changes in RDS and exports the CSV to S3 for submission
-	4. Logs are tracked in CloudWatch
+1. Step Function is manually triggered with submission scope provided via JSON
+2. AWS Lambda pulls routing data within scope that meets quality requirements
+3. AWS Lambda stores routing changes in RDS and exports the CSV to S3 for submission
+4. Logs are tracked in CloudWatch
 
 Routing Change Receipts Flow:
-	1. Routing change confirmations are loaded into S3
-	2. Step Functions triggers AWS Lambda for processing
-	3. AWS Lambda loads data from S3
-	4. AWS Lambda marks previous records as inactive and adds new records in RDS
-	5. Step Functions triggers a second Lambda function once the previous has completed
-	6. AWS Lambda conducts a validation process matching routing changes submitted and received to confirms successful matches
-	7. Logs are tracked in CloudWatch
+1. Routing change confirmations are loaded into S3
+2. Step Functions triggers AWS Lambda for processing
+3. AWS Lambda loads data from S3
+4. AWS Lambda marks previous records as inactive and adds new records in RDS
+5. Step Functions triggers a second Lambda function once the previous has completed
+6. AWS Lambda conducts a validation process matching routing changes submitted and received to confirms successful matches
+7. Logs are tracked in CloudWatch
 
 
 ## Data Model
@@ -147,6 +147,7 @@ Security groups restrict network traffic between services.
 **Lambda Security Group**
 - Outbound:
   - Allows traffic to RDS on port 5432
+  - Allows HTTPS (port 443) for communication with AWS services (S3 via VPC endpoint)
 
 **RDS Security Group**
 - Inbound:
@@ -160,7 +161,9 @@ Security groups restrict network traffic between services.
 
 **Traffic Flow:**
 
-Lambda SG ──────▶ RDS SG (PostgreSQL 5432)
+Lambda SG
+   ├──▶ RDS SG (port 5432)
+   └──▶ HTTPS (443) → AWS Services (via VPC Endpoints)
 
 ---
 
