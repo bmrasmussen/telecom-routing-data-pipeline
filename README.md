@@ -8,41 +8,26 @@ The system ingests routing datasets, applies validation rules, and stores clean 
 
 
 ## Architecture
-
-                ┌────────────────────┐
-                │    EventBridge     │
-                │ (Scheduled Trigger)│
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────┐
-                │   Step Functions   │
-                │  (Orchestration)   │
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────────────┐
-                |        AWS Lambda          │
-                │  (Execution Role Attached) │
-                └───────┬─────────┬──────────┘
-                        │         │
-        ┌───────────────┘         └───────────────┐
-        ▼                                         ▼
-┌────────────────────┐                 ┌────────────────────┐
-│        S3          │                 │     Amazon RDS     │
-│  (Input & Output)  │                 │    (PostgreSQL)    │
-└─────────┬──────────┘                 └─────────┬──────────┘
-          │                                      │
-          ▼                                      ▼
-   (GetObject / PutObject)               (DB Connection)
-
-                        ▼
-                ┌────────────────────┐
-                │    CloudWatch      │
-                │  Logs & Monitoring │
-                └────────────────────┘
-
-
+```mermaid
+flowchart TD
+  cloud["CloudWatch
+            (Logs & Monitoring)"]
+~~~
+  event["EventBridge
+            (Scheduled Trigger)"]
+  step["Step Functions
+            (Orchestration)"]
+  lambda["AWS Lambda
+            (Execution Role Attached)"]
+  s3["S3
+            (Input & Output)"]
+  rds["Amazon RDS
+            (PostgreSQL)"]
+  event --> step
+  step --> lambda
+  lambda --> s3
+  lambda --> rds
+```
 
 ## Tech Stack
 
