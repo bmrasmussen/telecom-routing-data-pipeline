@@ -51,7 +51,7 @@ The system ingests routing datasets, applies validation rules, and stores clean 
 - CloudWatch (logging & monitoring)
 - Step Functions
 - AWS EventBridge
-- Python (ETL logic)
+- Python (processing logic)
 - SQL (schema & validation)
 - S3 (file storage)
 
@@ -65,9 +65,9 @@ Routing Change Detection Flow:
 	4. Logs are tracked in CloudWatch
 
 Routing Change Submission Flow:
-	1. Step Function is manually triggered with submission scope provided in JSON
-	2. AWS Lambda pulls routing data that meets quality requirements
-	3. AWS Lambda stores routing changes in RDS and exports the CSV for submission in S3
+	1. Step Function is manually triggered with submission scope provided via JSON
+	2. AWS Lambda pulls routing data within scope that meets quality requirements
+	3. AWS Lambda stores routing changes in RDS and exports the CSV to S3 for submission
 	4. Logs are tracked in CloudWatch
 
 Routing Change Receipts Flow:
@@ -75,8 +75,8 @@ Routing Change Receipts Flow:
 	2. Step Functions triggers AWS Lambda for processing
 	3. AWS Lambda loads data from S3
 	4. AWS Lambda marks previous records as inactive and adds new records in RDS
-	5. Step Functions triggers the second Lambda function once the previous has completed
-	6. AWS Lambda conducts a validation process matching routing changes submitted and received and confirms successful matches
+	5. Step Functions triggers a second Lambda function once the previous has completed
+	6. AWS Lambda conducts a validation process matching routing changes submitted and received to confirms successful matches
 	7. Logs are tracked in CloudWatch
 
 
