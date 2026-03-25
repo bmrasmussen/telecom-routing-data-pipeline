@@ -1,10 +1,22 @@
 # telecom-routing-data-pipeline
-Serverless Telecom Routing Data Pipeline
+**Serverless Telecom Routing Data Pipeline**
 
-## Overview
-This project implements a serverless data pipeline using AWS Lambda, Amazon RDS, and CloudWatch to simulate telecom routing validation workflows.
+This project implements a serverless data pipeline using AWS Lambda, Amazon RDS, Step Functions, EventBridge and CloudWatch to simulate telecom routing validation workflows.
 
 The system ingests routing datasets, applies validation rules, and stores clean data in a relational database for querying and analysis.
+
+## Table of Contents ##
+* [Architecture](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#architecture)  
+* [Tech Stack](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#tech-stack)  
+* [Dependency Management](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#tech-stack)  
+* [Data Flows](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#data-flows)  
+* [Data Model](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#data-model)  
+* [Security Architecture](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#security-architecture)  
+  - [VPC Design](https://github.com/bmrasmussen/telecom-routing-data-pipeline/edit/main/README.md#1-vpc-design)  
+  - [VPC Endpoints](https://github.com/bmrasmussen/telecom-routing-data-pipeline/edit/main/README.md#2-vpc-endpoints)  
+  - [Security Groups](https://github.com/bmrasmussen/telecom-routing-data-pipeline/edit/main/README.md#3-security-groups)  
+  - [IAM Roles & Policies](https://github.com/bmrasmussen/telecom-routing-data-pipeline/edit/main/README.md#4-iam-roles--policies)
+
 
 ## Architecture
 ```mermaid
