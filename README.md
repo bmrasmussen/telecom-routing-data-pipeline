@@ -68,7 +68,7 @@ The system ingests routing datasets, applies validation rules, and stores clean 
 |--------|--------|
 | Data Processing | pandas, datacompy |
 | AWS Integration | boto3, awswrangler |
-| Database | sqlalchemy |
+| Database | sqlalchemy, psycopg2-binary |
 | Utilities | os, datetime, collections, urlib.parse |
 
 ## Data Flows
@@ -177,8 +177,8 @@ Security groups restrict network traffic between services.
 
 **Traffic Flow:**
 
-Lambda SG
-   ├──▶ RDS SG (port 5432)
+Lambda SG  
+   ├──▶ RDS SG (port 5432)  
    └──▶ HTTPS (443) → AWS Services (via VPC Endpoints)
 
 ---
