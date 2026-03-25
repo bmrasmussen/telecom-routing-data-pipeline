@@ -242,6 +242,7 @@ All service permissions are managed through IAM roles following least-privilege 
 
 ```
 
+
 **EventBridge → Lambda Permission**
 
 ```json
@@ -255,6 +256,7 @@ All service permissions are managed through IAM roles following least-privilege 
 }
 
 ```
+
 
 **Step Functions Role**
 
