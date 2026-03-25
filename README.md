@@ -107,7 +107,7 @@ Relationships:
 - p_acdm_quality_issues.p_acdm_id to proposed_acdm.id
 
 Keys:
-- sector_id represents the unique routing identifier
+- sector_id represents the unique routing identifier, but is only unique in the tower_data table (current network design) and ACTIVE routing (tvw = active)
 - id fields in proposed_acdm, acdm, and tvw provide identifiers throughout the routing stages
 
 Example Query:
