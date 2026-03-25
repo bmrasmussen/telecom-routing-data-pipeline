@@ -106,3 +106,98 @@ SELECT psap_id, psap_name, count(DISTINCT tower_id) AS towers
 FROM tvw
 WHERE is_active
 GROUP BY psap_id, psap_name;
+```
+
+
+## Security Architecture
+
+This project uses a layered security model combining VPC isolation, IAM role-based access control, VPC endpoints, and security groups to ensure secure communication between services.
+
+---
+
+### 1. VPC Design
+
+All compute and database resources are deployed within a Virtual Private Cloud (VPC):
+
+- **Private Subnets**
+  - AWS Lambda
+  - Amazon RDS (PostgreSQL)
+- **No public internet access**
+- Lambda communicates with RDS entirely within the VPC
+
+---
+
+### 2. VPC Endpoints
+
+Since Lambda runs inside a VPC, VPC endpoints are used to enable private access to AWS services without requiring internet access.
+
+| Service | Endpoint Type | Purpose |
+|--------|--------|--------|
+| S3 | Gateway | Read/write routing datasets |
+| CloudWatch Logs | Interface | Private logging |
+
+This eliminates the need for a NAT Gateway and keeps traffic within AWS’s private network.
+
+---
+
+### 3. Security Groups
+
+Security groups restrict network traffic between services.
+
+**Lambda Security Group**
+- Outbound:
+  - Allows traffic to RDS on port 5432
+
+**RDS Security Group**
+- Inbound:
+  - Allows traffic from Lambda security group on port 5432
+- No public access
+
+**Design Principles**
+- No open IP ranges (0.0.0.0/0)
+- Access restricted via **security group references**, not IP addresses
+- Database accessible only from Lambda
+
+**Traffic Flow:**
+
+Lambda SG ──────▶ RDS SG (PostgreSQL 5432)
+
+---
+
+### 4. IAM Roles & Policies
+
+All service permissions are managed through IAM roles following least-privilege principles.
+
+**Lambda Execution Role**
+- S3: Read/write access to specific bucket
+- CloudWatch: Logging permissions
+- Step Functions: Start execution (if applicable)
+
+Example policy:
+
+```json
+{
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject","s3:PutObject"],
+      "Resource": "arn:aws:s3:::your-bucket-name/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "secretsmanager:GetSecretValue",
+      "Resource": "arn:aws:secretsmanager:region:account-id:secret:your-secret"
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:*:*:log-group:/aws/lambda/*"
+    }
+  ]
+}
+```
+S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambda and S3 stays within the AWS private network, improving security and reducing data transfer costs.
+
