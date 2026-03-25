@@ -6,7 +6,6 @@ This project implements a serverless data pipeline using AWS Lambda, Amazon RDS,
 
 The system ingests routing datasets, applies validation rules, and stores clean data in a relational database for querying and analysis.
 
-
 ## Architecture
 ```mermaid
 flowchart TD
@@ -118,8 +117,6 @@ This project is a personal implementation designed to simulate production-level 
 
 This project uses a layered security model combining VPC isolation, IAM role-based access control, VPC endpoints, and security groups to ensure secure communication between services.
 
----
-
 ### 1. VPC Design
 
 All compute and database resources are deployed within a Virtual Private Cloud (VPC):
@@ -130,7 +127,6 @@ All compute and database resources are deployed within a Virtual Private Cloud (
 - **No public internet access**
 - Lambda communicates with RDS entirely within the VPC
 
----
 
 ### 2. VPC Endpoints
 
@@ -143,7 +139,7 @@ Since Lambda runs inside a VPC, VPC endpoints (attached to Lambda subnet route t
 
 This eliminates the need for a NAT Gateway and keeps traffic within AWS’s private network.
 
----
+
 
 ### 3. Security Groups
 
@@ -170,7 +166,6 @@ Lambda SG
    ├──▶ RDS SG (port 5432)  
    └──▶ HTTPS (443) → AWS Services (via VPC Endpoints)
 
----
 
 ### 4. IAM Roles & Policies
 
