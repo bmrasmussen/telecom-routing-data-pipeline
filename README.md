@@ -49,12 +49,13 @@ flowchart TD
 *Docker builds ensured compatibility with the Amazon Linux 2023 runtime*
 
 **Core Libraries**
-| Category | Libraries |
-|--------|--------|
-| Data Processing | pandas, datacompy |
-| AWS Integration | boto3, awswrangler |
-| Database | sqlalchemy, psycopg2-binary |
-| Utilities | os, datetime, collections, urlib.parse |
+| Category | Libraries | Purpose |
+|--------|--------|--------|
+| Data Processing | pandas, datacompy | Core dataframe logic and data comparisons/validations |
+| AWS Integration | boto3, awswrangler | Managing AWS resources and simplifying S3-to-Pandas data flows |
+| Database | sqlalchemy, psycopg2-binary | Handling structured data exchange and RDS connectivity |
+| Utilities | os, datetime, collections | Environment variable management, timestamping and advanced data structures |
+| Network/Parsing | urlib.parse | Handling URL-encoded event data from S3 or API triggers |
 
 ## Data Flows
 Each managed through EventBridge
@@ -109,6 +110,9 @@ WHERE is_active
 GROUP BY psap_id, psap_name;
 ```
 
+## Notes
+
+This project is a personal implementation designed to simulate production-level telecom data pipelines and demonstrate a cloud-based implementation of previous work experience. Routing data is intentionally not a perfect replication of true routing data to exclusively document the data processes, not truly replicate live data.
 
 ## Security Architecture
 
