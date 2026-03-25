@@ -55,6 +55,20 @@ The system ingests routing datasets, applies validation rules, and stores clean 
 - SQL (schema & validation)
 - S3 (file storage)
 
+## Dependency Management
+**Lambda Layers (Python 3.11)**
+- AWS SDK for pandas (AWS available): Provides pandas and awswrangler for dataframe operations
+- Custom Validation Layer (Docker Built): Contains datacompy for row-level data comparisons
+- Database Enginer Layer (Docker Built): Contains SQLAlchemy and psycopg2-binary for PostgreSQL connectivity
+
+**Core Libraries**
+| Category | Libraries |
+|--------|--------|
+| Data Processing | pandas, datacompy |
+| AWS Integration | boto3, awswrangler |
+| Database | sqlalchemy |
+| Utilities | os, datetime, collections, urlib.parse |
+
 ## Data Flows
 Each managed through EventBridge
 
