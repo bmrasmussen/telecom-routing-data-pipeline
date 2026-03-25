@@ -57,7 +57,7 @@ flowchart TD
 - Custom Validation Layer (Docker Built): Contains datacompy for row-level data comparisons
 - Database Enginer Layer (Docker Built): Contains SQLAlchemy and psycopg2-binary for PostgreSQL connectivity
 
-*Docker builds ensured compatibility with the Amazon Linux 2023 runtime*
+*Docker builds ensure compatibility with the Amazon Linux 2023 runtime*
 
 **Core Libraries**
 | Category | Libraries | Purpose |
