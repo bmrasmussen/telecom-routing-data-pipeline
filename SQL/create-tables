@@ -1,9 +1,11 @@
-TVW table
+##PostreSQL
 
-TVW stands for Test Validation Worksheet, an outdated term that references manual drive-test validations 
-(physically driving to a tower and conducting a test call). The data stored in this table records deployed routing information (current and historical).
+##TVW table
 
-```sql (Postgres)
+## TVW stands for Test Validation Worksheet, an outdated term that references manual drive-test validations (physically driving 
+## to a tower and conducting a test call). The data stored in this table records deployed routing information (current and historical).
+
+
 CREATE TABLE tvw (
     id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     sector_id varchar(10),
@@ -23,4 +25,4 @@ CREATE TABLE tvw (
     receipt_date date,
     is_active boolean
 );
-```
+
