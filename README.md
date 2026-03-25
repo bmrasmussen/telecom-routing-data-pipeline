@@ -123,7 +123,7 @@ GROUP BY psap_id, psap_name;
 
 ## Notes
 
-This project is a personal implementation designed to simulate production-level telecom data pipelines and demonstrate a cloud-based implementation of previous work experience. Routing data is intentionally not a perfect replication of true routing data to exclusively document the data processes, not truly replicate live data.
+This project is a personal implementation designed to simulate production-level telecom data pipelines and demonstrate a cloud-based implementation of previous work experience. Routing data is intentionally not a perfect replication of true routing data. It is meant exclusively to document the data processes, not truly replicate live data.
 
 ## Security Architecture
 
