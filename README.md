@@ -129,7 +129,7 @@ All compute and database resources are deployed within a Virtual Private Cloud (
 
 ### 2. VPC Endpoints
 
-Since Lambda runs inside a VPC, VPC endpoints are used to enable private access to AWS services without requiring internet access.
+Since Lambda runs inside a VPC, VPC endpoints (attached to Lambda subnet route table) are used to enable private access to AWS services without requiring internet access.
 
 | Service | Endpoint Type | Purpose |
 |--------|--------|--------|
@@ -171,33 +171,122 @@ All service permissions are managed through IAM roles following least-privilege 
 **Lambda Execution Role**
 - S3: Read/write access to specific bucket
 - CloudWatch: Logging permissions
-- Step Functions: Start execution (if applicable)
+- Step Functions: Start execution
 
-Example policy:
+*Main policy (IAM)*
 
 ```json
 {
+  "Version": "2012-10-17",
   "Statement": [
+    
     {
-      "Effect": "Allow",
-      "Action": ["s3:GetObject","s3:PutObject"],
-      "Resource": "arn:aws:s3:::your-bucket-name/*"
-    },
-    {
-      "Effect": "Allow",
-      "Action": "secretsmanager:GetSecretValue",
-      "Resource": "arn:aws:secretsmanager:region:account-id:secret:your-secret"
-    },
-    {
+      "Sid": "CloudWatchLogging",
       "Effect": "Allow",
       "Action": [
+        "logs:CreateLogGroup",
         "logs:CreateLogStream",
         "logs:PutLogEvents"
       ],
       "Resource": "arn:aws:logs:*:*:log-group:/aws/lambda/*"
+    },
+
+    {
+      "Sid": "S3ReadWriteAccess",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::your-bucket-name/*"
+    },
+
+    {
+      "Sid": "S3ListBucket",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::your-bucket-name"
+    },
+
+    {
+      "Sid": "StepFunctionsExecution",
+      "Effect": "Allow",
+      "Action": [
+        "states:StartExecution"
+      ],
+      "Resource": "*"
+    }
+
+  ]
+}
+```
+
+
+*Trust Policy*
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "lambda.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+
+```
+
+**EventBridge → Lambda Permission**
+
+```json
+{
+  "Effect": "Allow",
+  "Principal": {
+    "Service": "events.amazonaws.com"
+  },
+  "Action": "lambda:InvokeFunction",
+  "Resource": "arn:aws:lambda:region:account-id:function:your-function-name"
+}
+
+```
+
+**Step Functions Role**
+
+*Trust Policy*
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "states.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
     }
   ]
 }
 ```
+
+*Permissions Policy*
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "InvokeLambda",
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": "arn:aws:lambda:region:account-id:function:your-function-name"
+    }
+  ]
+}
+```
+
 S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambda and S3 stays within the AWS private network, improving security and reducing data transfer costs.
 
