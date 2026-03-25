@@ -1,5 +1,3 @@
--- Tower data is the only table where sector_id is unique as this is the network design details that routing is designed on
-
 CREATE TABLE Tower_Data
 
 (
