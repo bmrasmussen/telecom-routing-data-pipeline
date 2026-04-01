@@ -5,4 +5,16 @@
 
 
 
-Run ACDM
+## Run ACDM ##
+
+Run the following JSON script in CloudShell to trigger the acdm Lambda function
+
+```json
+
+aws lambda invoke \
+--function-name acdm \
+--cli-binary-format raw-in-base64-out \
+--payload '{"aoi":"SEA"}' \
+output.json
+
+```
