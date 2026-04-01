@@ -45,7 +45,6 @@ flowchart TD
 - AWS Lambda (data processing)
 - Amazon RDS (PostgreSQL)
 - CloudWatch (logging & monitoring)
-- Step Functions
 - AWS EventBridge
 - Python (processing logic)
 - SQL (schema & validation)
@@ -85,12 +84,12 @@ Routing Change Submission Flow:
 
 Routing Change Receipts Flow:
 1. Routing change confirmations are loaded into S3
-2. Step Functions triggers AWS Lambda for processing
+2. S3 trigger set in AWS Lambda runs the script for processing
 3. AWS Lambda loads data from S3
 4. AWS Lambda marks previous records as inactive and adds new records in RDS
-5. Step Functions triggers a second Lambda function once the previous has completed
-6. AWS Lambda conducts a validation process matching routing changes submitted and received to confirms successful matches
-7. Logs are tracked in CloudWatch
+5. A destination Lambda function is triggered once the initial has been completed
+7. AWS Lambda conducts a validation process matching routing changes submitted and received to confirms successful matches
+8. Logs are tracked in CloudWatch
 
 
 ## Data Model
@@ -312,42 +311,42 @@ S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambd
 
 
 
-## Set Up Process
+# Set Up Process
 
 
 
-## Run Process ##
+# Run Process
 
-## Proposed ACDM & Quality Issues ##
+### 1. Proposed ACDM & Quality Issues ##
 
-Runs automatically based on the cron schedule set in EventBridge. If a refresh is requested between scheduled runs, the proposedacdm Lambda function can be triggered manually in Lambda or by triggering it through CloudShell with the following JSON script:
+Runs automatically based on the cron schedule set in EventBridge. If a refresh is requested between scheduled runs, the `proposedacdm` Lambda function can be triggered manually in Lambda or by triggering it through CloudShell with the following JSON script:
 
 ```json
 
 aws lambda invoke \
---function-name proposedacdm \
---cli-binary-format raw-in-base64-out \
-output.json
+  --function-name proposedacdm \
+  --cli-binary-format raw-in-base64-out \
+  output.json
 
 ```
 
-# Run ACDM #
+### 2. Run ACDM ##
 
 Run the following JSON payload and trigger script - with the AOI that has been approved for submission - in CloudShell to trigger the acdm Lambda function.
 
 ```json
 
 aws lambda invoke \
---function-name acdm \
---cli-binary-format raw-in-base64-out \
---payload '{"aoi":"SEA"}' \
-output.json
+  --function-name acdm \
+  --cli-binary-format raw-in-base64-out \
+  --payload '{"aoi":"SEA"}' \
+  output.json
 
 ```
 
-A csv file will have been created and sent to the dated S3 folder and can be submitted to the routing supplier.
+A csv file will have been created and sent to the date-partitioned S3 folder and can be submitted to the routing supplier.
 
-# TVW - Routing Change Receipt $
+### 3. TVW - Routing Change Receipt ##
 
 Once a new TVW has been received (confirmation routing CSV provided from supplier) has been added to S3, the tvw and then the tvw_id script will automatically trigger.
 
