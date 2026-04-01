@@ -72,13 +72,13 @@ flowchart TD
 Each managed through EventBridge
 
 Routing Change Detection Flow:
-1. Step Function batch process schedule
+1. EventBridge triggers AWS based on a cron schedule
 2. AWS Lambda runs comparisons and data quality checks
 3. Proposed routing changes are stored in RDS
 4. Logs are tracked in CloudWatch
 
 Routing Change Submission Flow:
-1. Step Function is manually triggered with submission scope provided via JSON
+1. AWS is manually triggered in CloudShell with submission scope provided via JSON
 2. AWS Lambda pulls routing data within scope that meets quality requirements
 3. AWS Lambda stores routing changes in RDS and exports the CSV to S3 for submission
 4. Logs are tracked in CloudWatch
