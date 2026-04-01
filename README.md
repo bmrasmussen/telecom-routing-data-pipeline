@@ -313,6 +313,16 @@ S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambd
 
 # Set Up Process
 
+### 1. Set up a PostgreSQL database in RDS and connect locally
+### 1. Create an S3 bucket
+### 1. Create Lambda functions
+### 1. Connect EventBridge to the `proposedacdm` Lambda and confirm that Lambda Invoke permission was applied
+### 1. Set cron schedule for `proposedacdm` Lambda in EventBridge
+### 1. Establish permissions
+### 1. Set up Lambda functions on the VPC where the RDS exists
+### 1. Set up the VPC Endpoints for S3 and CloudWatch
+### 1. Ensure IAM role is set to allow specific users to trigger `acdm` lambda functions via CloudShell
+
 
 
 # Run Process
