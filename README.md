@@ -281,6 +281,8 @@ S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambd
     - `acdm`
     - `loadtvw`
     - `tvwidtoacdm`
+1. Create Lambda Layers
+1. Attach Lambda Layers to each Lambda function
 1. Connect EventBridge to the `proposedacdm` Lambda and confirm that Lambda Invoke permission was applied
 1. Set cron schedule for `proposedacdm` Lambda in EventBridge
 1. Establish additional [IAM Roles & Policies](https://github.com/bmrasmussen/telecom-routing-data-pipeline/blob/main/README.md#4-iam-roles--policies) and [Security Groups](https://github.com/bmrasmussen/telecom-routing-data-pipeline/blob/main/README.md#3-security-groups)
