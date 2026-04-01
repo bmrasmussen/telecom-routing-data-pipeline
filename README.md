@@ -266,6 +266,22 @@ All service permissions are managed through IAM roles following least-privilege 
 
 ```
 
+**User/Role → Lambda Permission (via CloudShell)**
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "lambda:InvokeFunction",
+      "Resource": "arn:aws:lambda:REGION:ACCOUNT_ID:function:acdm"
+    }
+  ]
+}
+
+```
+
 S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambda and S3 stays within the AWS private network, improving security and reducing data transfer costs.
 
 
