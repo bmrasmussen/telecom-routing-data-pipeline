@@ -151,7 +151,6 @@ Since Lambda runs inside a VPC, VPC endpoints (attached to Lambda subnet route t
 This eliminates the need for a NAT Gateway and keeps traffic within AWS’s private network.
 
 
-
 ### 3. Security Groups
 
 Security groups restrict network traffic between services.
@@ -253,7 +252,6 @@ All service permissions are managed through IAM roles following least-privilege 
 
 ```
 
-
 **EventBridge → Lambda Permission**
 
 ```json
@@ -268,47 +266,7 @@ All service permissions are managed through IAM roles following least-privilege 
 
 ```
 
-
-**Step Functions Role**
-
-*Trust Policy*
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Principal": {
-        "Service": "states.amazonaws.com"
-      },
-      "Action": "sts:AssumeRole"
-    }
-  ]
-}
-```
-
-*Permissions Policy*
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "InvokeLambda",
-      "Effect": "Allow",
-      "Action": "lambda:InvokeFunction",
-      "Resource": "arn:aws:lambda:region:account-id:function:your-function-name"
-    }
-  ]
-}
-```
-
 S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambda and S3 stays within the AWS private network, improving security and reducing data transfer costs.
-
-
-
-
 
 
 # Set Up Process
