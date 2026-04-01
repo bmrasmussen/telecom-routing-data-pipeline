@@ -16,6 +16,8 @@ The system ingests routing datasets, applies validation rules, and stores clean 
   - [VPC Endpoints](https://github.com/bmrasmussen/telecom-routing-data-pipeline/edit/main/README.md#2-vpc-endpoints)  
   - [Security Groups](https://github.com/bmrasmussen/telecom-routing-data-pipeline/edit/main/README.md#3-security-groups)  
   - [IAM Roles & Policies](https://github.com/bmrasmussen/telecom-routing-data-pipeline/edit/main/README.md#4-iam-roles--policies)
+* [Set Up Process](https://github.com/bmrasmussen/telecom-routing-data-pipeline/blob/main/README.md#set-up-process)
+* [Run Process]()
 
 
 ## Architecture
