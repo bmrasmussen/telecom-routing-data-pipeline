@@ -314,7 +314,7 @@ S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambd
 # Set Up Process
 
 1. Set up a PostgreSQL database in RDS and connect locally
-2. Create [SQL](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main/SQL) tables
+1. [Create SQL](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main/SQL/create-tables) tables
 1. Create the S3 bucket and folders
     - `acdm/`
     - `tvw/`
