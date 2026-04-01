@@ -307,3 +307,49 @@ All service permissions are managed through IAM roles following least-privilege 
 
 S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambda and S3 stays within the AWS private network, improving security and reducing data transfer costs.
 
+
+
+
+
+
+## Set Up Process
+
+
+
+## Run Process ##
+
+## Proposed ACDM & Quality Issues ##
+
+Runs automatically based on the cron schedule set in EventBridge. If a refresh is requested between scheduled runs, the proposedacdm Lambda function can be triggered manually in Lambda or by triggering it through CloudShell with the following JSON script:
+
+```json
+
+aws lambda invoke \
+--function-name proposedacdm \
+--cli-binary-format raw-in-base64-out \
+output.json
+
+```
+
+# Run ACDM #
+
+Run the following JSON payload and trigger script - with the AOI that has been approved for submission - in CloudShell to trigger the acdm Lambda function.
+
+```json
+
+aws lambda invoke \
+--function-name acdm \
+--cli-binary-format raw-in-base64-out \
+--payload '{"aoi":"SEA"}' \
+output.json
+
+```
+
+A csv file will have been created and sent to the dated S3 folder and can be submitted to the routing supplier.
+
+# TVW - Routing Change Receipt $
+
+Once a new TVW has been received (confirmation routing CSV provided from supplier) has been added to S3, the tvw and then the tvw_id script will automatically trigger.
+
+SQL and associated dashboards can be leveraged to evaluate completeness and accuracy of changes requested and received:
+
