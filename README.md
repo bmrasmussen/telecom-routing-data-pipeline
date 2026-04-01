@@ -1,7 +1,7 @@
 # telecom-routing-data-pipeline
 **Serverless Telecom Routing Data Pipeline**
 
-This project implements a serverless data pipeline using AWS Lambda, Amazon RDS, Step Functions, EventBridge and CloudWatch to simulate telecom routing validation workflows.
+This project implements a serverless data pipeline using AWS Lambda, Amazon RDS, EventBridge and CloudWatch to simulate telecom routing validation workflows.
 
 The system ingests routing datasets, applies validation rules, and stores clean data in a relational database for querying and analysis.
 
@@ -184,7 +184,7 @@ All service permissions are managed through IAM roles following least-privilege 
 **Lambda Execution Role**
 - S3: Read/write access to specific bucket
 - CloudWatch: Logging permissions
-- Step Functions: Start execution
+- User/Role: Trigger via CloudShell
 
 *Main policy (IAM)*
 
