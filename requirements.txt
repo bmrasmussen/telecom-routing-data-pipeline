@@ -1,0 +1,6 @@
+pandas
+awswrangler
+datacompy
+sqlalchemy
+psycopg2-binary  # (Needed for SQLAlchemy to talk to Postgres)
+boto3
