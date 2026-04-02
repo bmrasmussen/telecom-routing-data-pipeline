@@ -325,6 +325,7 @@ S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambd
     - `tvw/`
 1. Create Lambda functions
     - `proposedacdm`
+      - Future Improvement: Separate the quality issue detection portion of the proposedacdm into a separate AWS Lambda as a Destination of the first for ease of review and updates
     - `acdm`
     - `loadtvw`
     - `tvwidtoacdm`
