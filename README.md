@@ -8,7 +8,7 @@ The system ingests routing datasets, applies validation rules, and stores clean 
 ## Table of Contents ##
 * [Tech Stack](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#tech-stack)  
 * [Dependency Management](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#tech-stack)  
-* [Data Flows & Architecture](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#data-flows)  
+* [Data Flows & Architecture](https://github.com/bmrasmussen/telecom-routing-data-pipeline/blob/main/README.md#data-flows--architecture)  
 * [Data Model](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#data-model)  
 * [Security Architecture](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#security-architecture)  
   - [VPC Design](https://github.com/bmrasmussen/telecom-routing-data-pipeline/edit/main/README.md#1-vpc-design)  
