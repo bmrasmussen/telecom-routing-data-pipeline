@@ -6,10 +6,9 @@ This project implements a serverless data pipeline using AWS Lambda, Amazon RDS,
 The system ingests routing datasets, applies validation rules, and stores clean data in a relational database for querying and analysis.
 
 ## Table of Contents ##
-* [Architecture](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#architecture)  
 * [Tech Stack](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#tech-stack)  
 * [Dependency Management](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#tech-stack)  
-* [Data Flows](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#data-flows)  
+* [Data Flows & Architecture](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#data-flows)  
 * [Data Model](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#data-model)  
 * [Security Architecture](https://github.com/bmrasmussen/telecom-routing-data-pipeline/tree/main?tab=readme-ov-file#security-architecture)  
   - [VPC Design](https://github.com/bmrasmussen/telecom-routing-data-pipeline/edit/main/README.md#1-vpc-design)  
@@ -18,29 +17,6 @@ The system ingests routing datasets, applies validation rules, and stores clean 
   - [IAM Roles & Policies](https://github.com/bmrasmussen/telecom-routing-data-pipeline/edit/main/README.md#4-iam-roles--policies)
 * [Set Up Process](https://github.com/bmrasmussen/telecom-routing-data-pipeline/blob/main/README.md#set-up-process)
 * [Run Process](https://github.com/bmrasmussen/telecom-routing-data-pipeline/blob/main/README.md#run-process)
-
-
-## Architecture
-```mermaid
-flowchart TD
-  cloud["CloudWatch
-            (Logs & Monitoring)"]
-~~~
-  event["EventBridge
-            (Scheduled Trigger)"]
-  step["Step Functions
-            (Orchestration)"]
-  lambda["AWS Lambda
-            (Execution Role Attached)"]
-  s3["S3
-            (Input & Output)"]
-  rds["Amazon RDS
-            (PostgreSQL)"]
-  event --> step
-  step --> lambda
-  lambda --> s3
-  lambda --> rds
-```
 
 ## Tech Stack
 
@@ -69,22 +45,51 @@ flowchart TD
 | Utilities | os, datetime, collections | Environment variable management, timestamping and advanced data structures |
 | Network/Parsing | urlib.parse | Handling URL-encoded event data from S3 or API triggers |
 
-## Data Flows
-Each managed through EventBridge
+## Data Flows & Architecture
 
-Routing Change Detection Flow:
+### Stage 1: Routing Change Detection
+*Identifies the delta between previous and current routing to determine necessary modifications in terms of Add, Changes, and Deletes (acdm's)*
 1. EventBridge triggers AWS based on a cron schedule
 2. AWS Lambda runs comparisons and data quality checks
 3. Proposed routing changes are stored in RDS
 4. Logs are tracked in CloudWatch
 
-Routing Change Submission Flow:
+```mermaid
+flowchart LR
+  event["EventBridge
+            (Scheduled Trigger)"]
+  lambda["AWS Lambda
+            (Execution Role Attached)"]
+  rds["Amazon RDS
+            (PostgreSQL)"]
+  event --> lambda
+  lambda --> rds
+```
+
+### Stage 2: Routing Change Submission Flow
+*Pulls and processes in-scope acdm's that have met data quality requirements for submission*
 1. AWS is manually triggered in CloudShell with submission scope provided via JSON
 2. AWS Lambda pulls routing data within scope that meets quality requirements
 3. AWS Lambda stores routing changes in RDS and exports the CSV to S3 for submission
 4. Logs are tracked in CloudWatch
 
-Routing Change Receipts Flow:
+```mermaid
+flowchart LR
+  shell["CloudShell
+            (Manual Trigger w/ Payload)"]
+  lambda["AWS Lambda
+            (Python)"]
+  s3["S3
+            (Output)"]
+  rds["Amazon RDS
+            (PostgreSQL)"]
+  shell --> lambda
+  lambda --> rds
+  lambda --> s3
+```
+
+### Stage 3: Routing Change Receipts Flow
+*Documents and validates routing change confirmations and marks previous datasets and requests complete*
 1. Routing change confirmations are loaded into S3
 2. S3 trigger set in AWS Lambda runs the script for processing
 3. AWS Lambda loads data from S3
@@ -93,6 +98,21 @@ Routing Change Receipts Flow:
 7. AWS Lambda conducts a validation process matching routing changes submitted and received to confirms successful matches
 8. Logs are tracked in CloudWatch
 
+```mermaid
+flowchart LR
+
+  lambda1["AWS Lambda
+            (Python)"]
+  lambda2["AWS Lambda
+            (Python)"]
+  s3["S3
+            (Input)"]
+  rds["Amazon RDS
+            (PostgreSQL)"]
+  s3 --> lambda1
+  lambda1 --> lambda2
+  lambda2 --> rds
+```
 
 ## Data Model
 
