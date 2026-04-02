@@ -52,7 +52,7 @@ The system ingests routing datasets, applies validation rules, and stores clean 
 1. EventBridge triggers AWS based on a cron schedule
 2. AWS Lambda runs comparisons and data quality checks
 3. Proposed routing changes are stored in RDS
-4. Logs are tracked in CloudWatch
+4. Error handling is managed in CloudWatch
 
 ```mermaid
 flowchart LR
@@ -64,6 +64,9 @@ flowchart LR
             (PostgreSQL)"]
   event --> lambda
   lambda --> rds
+
+  cloud["CloudWatch
+            (Error Log & Monitoring)"]
 ```
 
 ### Stage 2: Routing Change Submission Flow
@@ -71,7 +74,7 @@ flowchart LR
 1. AWS is manually triggered in CloudShell with submission scope provided via JSON
 2. AWS Lambda pulls routing data within scope that meets quality requirements
 3. AWS Lambda stores routing changes in RDS and exports the CSV to S3 for submission
-4. Logs are tracked in CloudWatch
+4. Error handling is managed in CloudWatch
 
 ```mermaid
 flowchart LR
@@ -86,6 +89,9 @@ flowchart LR
   shell --> lambda
   lambda --> rds
   lambda --> s3
+
+  cloud["CloudWatch
+            (Error Log & Monitoring)"]
 ```
 
 ### Stage 3: Routing Change Receipts Flow
@@ -96,7 +102,7 @@ flowchart LR
 4. AWS Lambda marks previous records as inactive and adds new records in RDS
 5. A destination Lambda function is triggered once the initial has been completed
 7. AWS Lambda conducts a validation process matching routing changes submitted and received to confirms successful matches
-8. Logs are tracked in CloudWatch
+8. Error handling is managed in CloudWatch
 
 ```mermaid
 flowchart LR
@@ -112,6 +118,9 @@ flowchart LR
   s3 --> lambda1
   lambda1 --> lambda2
   lambda2 --> rds
+
+  cloud["CloudWatch
+            (Error Log & Monitoring)"]
 ```
 
 ## Data Model
