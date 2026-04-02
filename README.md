@@ -325,7 +325,6 @@ S3 Gateway Endpoint: By using an S3 VPC Endpoint, all data traffic between Lambd
     - `tvw/`
 1. Create Lambda functions
     - `proposedacdm`
-      - *Future Improvement: Separate the quality issue detection portion of the proposedacdm into a separate AWS Lambda as a Destination of the first for ease of review and updates*
     - `acdm`
     - `loadtvw`
     - `tvwidtoacdm`
@@ -375,5 +374,14 @@ A csv file will have been created and sent to the date-partitioned S3 folder and
 
 Once a new TVW has been received (confirmation routing CSV provided from supplier) has been added to S3, the tvw and then the tvw_id script will automatically trigger.
 
-SQL and associated dashboards can be leveraged to evaluate completeness and accuracy of changes requested and received:
+SQL and associated dashboards can be leveraged to evaluate completeness and accuracy of changes requested and received
+
+
+# Future Improvements
+
+1. Secret Management: Transition from Lambda Environment Variables to AWS Secrets Manager for database credentials.
+2. Infrastructure as Code (IaC): Migrate manual console configurations to Terraform or AWS SAM.
+3. CI/CD: Implement GitHub Actions to automate the building of Docker layers and deployment to AWS
+4. Split proposedacdm Lambda into two separate stages with the quality issues script set as a destination to the delta detection logic for easier access to data quality evaluation logic and ease of updates
+
 
