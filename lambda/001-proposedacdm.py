@@ -11,13 +11,13 @@ from collections import defaultdict
 engine = create_engine(f"postgresql://{os.environ['DB_USER']}:{os.environ['DB_PASS']}@{os.environ['DB_HOST']}/{os.environ['DB_NAME']}")
 
 def lambda_handler(event, context):
-    global engine #lets python know that I'm referring to the engine defined above rather than a local engine in the function
+    global engine
 
     acdm_actions = ('Add', 'Change')
 
     tower_query = f"SELECT * FROM tower_data"
     acdm_query = text("""SELECT sector_id, aoi, sector_number, sector_direction,
-        sector_directional, tower_id, band, "latitude", "longitude"
+        sector_directional, tower_id, band, latitude, longitude
     FROM acdm
     WHERE acdm_action IN :action
     AND tvw_id IS NULL
@@ -29,7 +29,7 @@ def lambda_handler(event, context):
     """)
 
     tvw_query = text("""SELECT sector_id, aoi, sector_number, sector_direction,
-        sector_directional, tower_id, band, "latitude", "longitude"
+        sector_directional, tower_id, band, latitude, longitude
     FROM tvw
     WHERE is_active TRUE
     """)
@@ -99,7 +99,7 @@ def lambda_handler(event, context):
     #UNION: ACDM_A + ACDM_D + ACDM_C
     ACDM_Proposed = pd.concat([ACDM_A, ACDM_D, ACDM_C], ignore_index=True)
 
-    ACDM_Proposed['Created_Date'] = date.today().strftime('%d-%b-%y')
+    ACDM_Proposed['created_date'] = date.today().strftime('%d-%b-%y')
     ACDM_Proposed['sector_number'] = ACDM_Proposed['sector_number'].astype(int)
     ACDM_Proposed['band'] = ACDM_Proposed['band'].astype(int)
     ACDM_Proposed['sector_directional'] = ACDM_Proposed['sector_directional'].astype(int)
@@ -132,9 +132,9 @@ def lambda_handler(event, context):
             "AOI Issue": ~P_ACDM_Qual_Check["aoi"].isin(AOIs),
             "Sector Number Issue": ~P_ACDM_Qual_Check['sector_number'].isin(range(1,7)),
             "Sector Direction is invalid":  ~P_ACDM_Qual_Check["sector_direction"].isin(directions),
-            "Sector Directional is out of range": ~P_ACDM_Qual_Check['Sector_Directional'].isin(range(0,360)),
-            "Tower ID is invalid": ~P_ACDM_Qual_Check["Tower_ID"].str.match(r"^\d{5}[A-Za-z]{1}\d$", na=False),
-            "Band Issue": ~P_ACDM_Qual_Check["Band"].isin(bands),
+            "Sector Directional is out of range": ~P_ACDM_Qual_Check['sector_directional'].isin(range(0,360)),
+            "Tower ID is invalid": ~P_ACDM_Qual_Check["tower_id"].str.match(r"^\d{5}[A-Za-z]{1}\d$", na=False),
+            "Band Issue": ~P_ACDM_Qual_Check["band"].isin(bands),
             "Latitude is insufficient": lat_decimal_part.str.len() < 4,
             "Latitude is insufficient": long_decimal_part.str.len() < 4
     }
@@ -150,7 +150,7 @@ def lambda_handler(event, context):
     issue_dfs = []
 
     for issue_name, mask in rules.items():
-        temp = P_ACDM_Qual_Check.loc[mask, ["index", "AOI", "Sector_ID", "Created_Date"]].copy()
+        temp = P_ACDM_Qual_Check.loc[mask, ["index", "aoi", "sector_id", "created_date"]].copy()
         temp["issue"] = issue_name
         issue_dfs.append(temp)
 
@@ -175,7 +175,7 @@ def lambda_handler(event, context):
     review_dfs = []
 
     for issue_name, mask in review.items():
-        temp = P_ACDM_Qual_Check.loc[mask, ["index", "AOI", "Sector_ID", "Created_Date"]].copy()
+        temp = P_ACDM_Qual_Check.loc[mask, ["id", "aoi", "sector_id", "created_date"]].copy()
         temp["review"] = issue_name
         review_dfs.append(temp)
 
@@ -184,14 +184,14 @@ def lambda_handler(event, context):
     #Merge P_ACDM with data quality issues to create an approved list
         #drop any row that has a quality issue
 
-    P_ACDM_split0 = pd.merge(ACDM_Proposed, quality_issue_df, on = ["index", "AOI", "Sector_ID", "Created_Date"], how = 'outer', suffixes = ("_pacdm","issue"))
+    P_ACDM_split0 = pd.merge(ACDM_Proposed, quality_issue_df, on = ["id", "aoi", "sector_id", "created_date"], how = 'outer', suffixes = ("_pacdm","issue"))
 
-    P_ACDM_split1 = pd.merge(P_ACDM_split0, quality_review_df, on = ["index", "AOI", "Sector_ID", "Created_Date"], how = 'outer', suffixes = ("_pacdm","review"))
+    P_ACDM_split1 = pd.merge(P_ACDM_split0, quality_review_df, on = ["id", "aoi", "sector_id", "created_date"], how = 'outer', suffixes = ("_pacdm","review"))
 
     #P_ACDM_split1.columns
-    P_ACDM_Categorized = P_ACDM_split1.drop(columns = ['Sector_Number', 'Sector_Direction',
-        'Sector_Directional', 'Tower_ID', 'Band', 'Latitude', 'Longitude',
-        'ACDM_Action'])
+    P_ACDM_Categorized = P_ACDM_split1.drop(columns = ['sector_number', 'sector_direction',
+        'sector_directional', 'tower_id', 'band', 'latitude', 'longitude',
+        'acdm_action'])
 
     conditions = [
         P_ACDM_Categorized["issue"].notna(),
@@ -200,7 +200,7 @@ def lambda_handler(event, context):
 
     choices = ["INVALID", "REVIEW Lat/Long"]
 
-    P_ACDM_Categorized["Quality_Check"] = np.select(
+    P_ACDM_Categorized["quality_check"] = np.select(
         conditions,
         choices,
         default="VALID"
@@ -208,11 +208,11 @@ def lambda_handler(event, context):
 
     P_ACDM_Categorized = P_ACDM_Categorized.drop(columns = ["issue","review"])
 
-    P_ACDM_Categorized = pd.merge(ACDM_Proposed, P_ACDM_Categorized, on = ["index", "AOI", "Sector_ID", "Created_Date"], how = 'inner')
+    P_ACDM_Categorized = pd.merge(ACDM_Proposed, P_ACDM_Categorized, on = ["id", "aoi", "sector_id", "created_date"], how = 'inner')
 
     P_ACDM_Categorized = P_ACDM_Categorized.drop_duplicates()
 
-    quality_issue_df = quality_issue_df.rename(columns=({"index":"P_ACDM_id", "issue":"Issue"}))
+    quality_issue_df = quality_issue_df.rename(columns=({"id":"p_acdm_id"}))
 
 
 
@@ -220,7 +220,7 @@ def lambda_handler(event, context):
     full_delete_query = text("""TRUNCATE TABLE proposed_acdm
     RESTART IDENTITY""")
     partial_delete_query = text("""DELETE FROM proposed_acdm
-    WHERE "AOI" IN :AOI_Scope
+    WHERE aoi IN :AOI_Scope
     """)
 
     try:
