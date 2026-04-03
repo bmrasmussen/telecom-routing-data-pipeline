@@ -33,9 +33,9 @@ def lambda_handler(event, context):
 
         #Convert key into file name stored as df column
         fname = os.path.basename(key)
-        df['TVW_File'] = fname
-        df["Receipt_Date"] = datetime.strptime(fname.split("_")[-1].replace(".csv", ""), '%d%b%Y').strftime('%d-%b-%y')
-        df['Is_Active'] = True
+        df['tvw_file'] = fname
+        df["receipt_date"] = datetime.strptime(fname.split("_")[-1].replace(".csv", ""), '%d%b%Y').strftime('%d-%b-%y')
+        df[is_active'] = True
 
         df.columns = (
             df.columns
@@ -46,7 +46,7 @@ def lambda_handler(event, context):
         print(df.head())
 
 
-        ids_to_deactivate = tuple(df['Sector_ID'].unique())
+        ids_to_deactivate = tuple(df['sector_id'].unique())
 
         print('Tuple generated')
 
@@ -56,8 +56,8 @@ def lambda_handler(event, context):
             with engine.connect() as conn:
                 query = text("""
                     UPDATE tvw 
-                    SET "Is_Active" = False 
-                    WHERE "Sector_ID" IN :ids
+                    SET is_active = False 
+                    WHERE sector_id IN :ids
                 """)
                 # Pass IDs as a parameter to prevent SQL injection
                 conn.execute(query, {"ids": ids_to_deactivate})
