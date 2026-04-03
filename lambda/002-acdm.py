@@ -14,22 +14,22 @@ def lambda_handler(event, context):
     acdm_actions = ('Add', 'Change')
 
     tower_query = f"SELECT * FROM tower_data"
-    acdm_query = text("""SELECT "Sector_ID", "AOI", "Sector_Number", "Sector_Direction",
-        "Sector_Directional", "Tower_ID", "Band", "Latitude", "Longitude"
+    acdm_query = text("""SELECT sector_id, aoi, sector_number, sector_direction,
+        sector_directional, tower_id, band, "latitude", "longitude"
     FROM acdm
-    WHERE "ACDM_Action" IN :action
-    AND "TVW_ID" IS NULL
+    WHERE acdm_action IN :action
+    AND tvw_id IS NULL
     """)
 
-    pending_query = text("""SELECT "Sector_ID" FROM acdm
-    WHERE "ACDM_Action" IN :action
-    AND "TVW_ID" IS NULL
+    pending_query = text("""SELECT sector_id FROM acdm
+    WHERE acdm_action IN :action
+    AND tvw_id IS NULL
     """)
 
-    tvw_query = text("""SELECT "Sector_ID", "AOI", "Sector_Number", "Sector_Direction",
-        "Sector_Directional", "Tower_ID", "Band", "Latitude", "Longitude"
+    tvw_query = text("""SELECT sector_id, aoi, sector_number, sector_direction,
+        sector_directional, tower_id, band, "latitude", "longitude"
     FROM tvw
-    WHERE "Is_Active" = TRUE
+    WHERE is_active TRUE
     """)
 
     try:
@@ -67,7 +67,7 @@ def lambda_handler(event, context):
     if P_ACDM_Type == "Full":
         index_start = 0
     else:
-        index_start = (max(set(pd.read_sql("""SELECT "index" FROM proposed_acdm""", engine)['index'])) + 1)
+        index_start = (max(set(pd.read_sql("""SELECT id FROM proposed_acdm""", engine)['id'])) + 1)
 
     current = pd.concat([tvw,acdm])
 
@@ -75,14 +75,14 @@ def lambda_handler(event, context):
     compare = Compare(
         tower,
         current,
-        join_columns="Sector_ID"
+        join_columns="sector_id
     )
 
     ACDM_A = compare.df1_unq_rows
-    ACDM_A['ACDM_Action'] = 'Add'
+    ACDM_A['acdm_action'] = 'Add'
 
     ACDM_D = compare.df2_unq_rows
-    ACDM_D['ACDM_Action'] = 'Delete'
+    ACDM_D['acdm_action'] = 'Delete'
 
     changes = compare.all_mismatch()
 
@@ -92,7 +92,7 @@ def lambda_handler(event, context):
 
     ACDM_C = ACDM_C.copy()
 
-    ACDM_C['ACDM_Action'] = 'Change'
+    ACDM_C['acdm_action'] = 'Change'
 
     #UNION: ACDM_A + ACDM_D + ACDM_C
     ACDM_Proposed = pd.concat([ACDM_A, ACDM_D, ACDM_C], ignore_index=True)
@@ -102,9 +102,6 @@ def lambda_handler(event, context):
     ACDM_Proposed['band'] = ACDM_Proposed['band'].astype(int)
     ACDM_Proposed['sector_directional'] = ACDM_Proposed['sector_directional'].astype(int)
 
-    ACDM_Proposed = ACDM_Proposed.rename(columns={"sector_id":"Sector_ID", "aoi":"AOI", "sector_number":"Sector_Number", "sector_direction":"Sector_Direction",
-    "sector_directional":"Sector_Directional", "tower_id":"Tower_ID", "band":"Band", "latitude":"Latitude", "longitude":"Longitude"})
-
     ACDM_Proposed.index = range(index_start, index_start + len(ACDM_Proposed))
 
     ACDM_Proposed = ACDM_Proposed.reset_index()
@@ -112,27 +109,27 @@ def lambda_handler(event, context):
     ##QUALITY CHECK
     print('reached quality check stage')
 
-    P_ACDM_Qual_Check = ACDM_Proposed[ACDM_Proposed['ACDM_Action'] != 'Delete'].copy()
+    P_ACDM_Qual_Check = ACDM_Proposed[ACDM_Proposed['acdm_action'] != 'Delete'].copy()
 
-    P_ACDM_Qual_Check['Sector_Number'] = P_ACDM_Qual_Check['Sector_Number'].astype(int)
-    P_ACDM_Qual_Check['Band'] = P_ACDM_Qual_Check['Band'].astype(int)
+    P_ACDM_Qual_Check['sector_number'] = P_ACDM_Qual_Check['sector_number'].astype(int)
+    P_ACDM_Qual_Check['band'] = P_ACDM_Qual_Check['band'].astype(int)
 
     AOIs = {'WAS', 'LVA', 'NMA', 'SEA', 'MIN'}
     directions = {"N","E","S","W","NE","NW","SE","SW"}
     bands = {78, 70, 77}
 
-    lat_str = P_ACDM_Qual_Check["Latitude"].astype(str)
+    lat_str = P_ACDM_Qual_Check["latitude"].astype(str)
     lat_decimal_part = lat_str.str.split(".").str[1]
-    long_str = P_ACDM_Qual_Check["Longitude"].astype(str)
+    long_str = P_ACDM_Qual_Check["longitude"].astype(str)
     long_decimal_part = long_str.str.split(".").str[1]
 
     #Rules that must be applied for a sector to meet basic routing requirements
 
     rules = {
-            "Sector ID Issue": P_ACDM_Qual_Check["Sector_ID"] != P_ACDM_Qual_Check["Tower_ID"].astype(str) + P_ACDM_Qual_Check["Band"].astype(str) + P_ACDM_Qual_Check["Sector_Number"].astype(str),
-            "AOI Issue": ~P_ACDM_Qual_Check["AOI"].isin(AOIs),
-            "Sector Number Issue": ~P_ACDM_Qual_Check['Sector_Number'].isin(range(1,7)),
-            "Sector Direction is invalid":  ~P_ACDM_Qual_Check["Sector_Direction"].isin(directions),
+            "Sector ID Issue": P_ACDM_Qual_Check["sector_id"] != P_ACDM_Qual_Check["tower_id"].astype(str) + P_ACDM_Qual_Check["band"].astype(str) + P_ACDM_Qual_Check["sector_number"].astype(str),
+            "AOI Issue": ~P_ACDM_Qual_Check["aoi"].isin(AOIs),
+            "Sector Number Issue": ~P_ACDM_Qual_Check['sector_number'].isin(range(1,7)),
+            "Sector Direction is invalid":  ~P_ACDM_Qual_Check["sector_direction"].isin(directions),
             "Sector Directional is out of range": ~P_ACDM_Qual_Check['Sector_Directional'].isin(range(0,360)),
             "Tower ID is invalid": ~P_ACDM_Qual_Check["Tower_ID"].str.match(r"^\d{5}[A-Za-z]{1}\d$", na=False),
             "Band Issue": ~P_ACDM_Qual_Check["Band"].isin(bands),
