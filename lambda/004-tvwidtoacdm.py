@@ -12,18 +12,18 @@ def lambda_handler(event, context):
 	try:
 		print('attempting query')
 		
-		acdm_query = text("""SELECT "id", "Sector_ID", "AOI", "Sector_Number", "Sector_Direction", "Sector_Directional", "Tower_ID", "Band", "Latitude", "Longitude" FROM acdm WHERE "TVW_ID" IS NULL AND "ACDM_Action" != 'Delete'""")
-		tvw_query = text("""SELECT "id", "Sector_ID", "AOI", "Sector_Number", "Sector_Direction", "Sector_Directional", "Tower_ID", "Band", "Latitude", "Longitude" FROM tvw WHERE "Is_Active" = True""")
+		acdm_query = text("""SELECT id, sector_id, aoi, sector_number, sector_direction, sector_directional, tower_id, band, latitude, longitude FROM acdm WHERE tvw_id IS NULL AND acdm_action != 'Delete'""")
+		tvw_query = text("""SELECT id, sector_id, aoi, sector_number, sector_direction, sector_directional, tower_id, band, latitude, longitude FROM tvw WHERE is_active = True""")
 
 		ACDM = pd.read_sql(acdm_query, engine)
 		TVW = pd.read_sql(tvw_query, engine)
 
 		print("Connection successful! Data loaded from tables")
 		
-		df_joined = pd.merge(ACDM, TVW, on = 'Sector_ID', how = 'inner',
+		df_joined = pd.merge(ACDM, TVW, on = 'sector_id', how = 'inner',
 		suffixes=("_acdm", "_tvw"))
 		
-		COMPARE_COLS = ['AOI', 'Sector_Number', 'Sector_Direction', 'Sector_Directional', 'Tower_ID', 'Band', 'Latitude', 'Longitude']
+		COMPARE_COLS = ['aoi', 'sector_number', 'sector_direction', 'sector_directional', 'tower_id', 'band', 'latitude', 'longitude']
 		
 		for c in COMPARE_COLS:
 			df_joined[f"{c}_match"] = df_joined[f"{c}_acdm"] == df_joined[f"{c}_tvw"]
@@ -36,10 +36,10 @@ def lambda_handler(event, context):
 
 		df_joined["row_match"] = df_joined[match_cols].all(axis=1)
 		
-		df_joined["TVW_ID"] = df_joined["id_tvw"]
+		df_joined["tvw_id"] = df_joined["id_tvw"]
 		
 		matches = df_joined[df_joined["row_match"] == True]
-		matches = matches[["id_acdm","TVW_ID"]]
+		matches = matches[["id_acdm","tvw_id"]]
 		
 		# 3. Use a single transaction for staging and updating
 		with engine.begin() as conn:
@@ -51,7 +51,7 @@ def lambda_handler(event, context):
 			# Syntax: UPDATE target SET col = source.col FROM source WHERE target.id = source.id
 			update_query = text("""
 				UPDATE acdm
-				SET "TVW_ID" = tmp_xref."TVW_ID"
+				SET tvw_id = tmp_xref.tvw_id
 				FROM tmp_xref
 				WHERE acdm.id = tmp_xref.id_acdm
 			""")
